@@ -3,6 +3,7 @@
 A bar widget that changes a Hyprland monitor's scale. Each widget zooms the monitor its
 own bar is on, so with a bar on every monitor, each one has its own zoom control.
 
+- **Click**: open a dropdown of every clean scale for that monitor and pick one.
 - **Scroll up / down**: step to the next larger or smaller scale.
 - **Right-click**: reset the monitor to its configured scale.
 - **Label**: the monitor's current scale, such as `1.5x`. It is hidden at 1x unless
@@ -53,6 +54,7 @@ The widget takes IPC events. `focused` targets the widget on the focused monitor
 noctalia msg plugin dabenjle/hyprland_zoom:zoom focused in
 noctalia msg plugin dabenjle/hyprland_zoom:zoom focused out
 noctalia msg plugin dabenjle/hyprland_zoom:zoom focused reset
+noctalia msg plugin dabenjle/hyprland_zoom:zoom focused menu    # open the dropdown
 noctalia msg plugin dabenjle/hyprland_zoom:scales all refresh   # re-read scales now
 ```
 

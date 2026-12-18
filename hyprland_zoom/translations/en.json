@@ -21,7 +21,11 @@
     }
   },
   "tooltip": {
-    "hint": "Scroll to zoom, right-click to reset"
+    "hint": "Click to pick a scale, scroll to zoom, right-click to reset"
+  },
+  "menu": {
+    "loading": "Loading…",
+    "reset": "Reset"
   },
   "error": {
     "title": "Hyprland Zoom",
