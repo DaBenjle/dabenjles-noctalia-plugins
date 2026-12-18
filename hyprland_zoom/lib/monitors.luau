@@ -29,6 +29,31 @@ function M.fetch(onOk, onError)
 	end)
 end
 
+local function sameMap(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return false
+	end
+	for key, value in a do
+		if b[key] ~= value then
+			return false
+		end
+	end
+	for key in b do
+		if a[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+-- Publish a { [connector] = k } map, unless it matches what is already published:
+-- every publish wakes every widget, so polling shouldn't publish when nothing changed.
+function M.publishMap(map)
+	if not sameMap(map, noctalia.state.get(M.KEY)) then
+		noctalia.state.set(M.KEY, map)
+	end
+end
+
 -- Publish the scales in a decoded `hyprctl -j monitors` list.
 function M.publish(monitors)
 	local map = {}
@@ -37,7 +62,7 @@ function M.publish(monitors)
 			map[mon.name] = scales.toK(mon.scale)
 		end
 	end
-	noctalia.state.set(M.KEY, map)
+	M.publishMap(map)
 end
 
 -- Fetch and publish, ignoring errors (the next refresh tries again).

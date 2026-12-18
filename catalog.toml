@@ -3,7 +3,7 @@
 [[plugin]]
 id = "dabenjle/hyprland_zoom"
 name = "Hyprland Zoom"
-version = "1.1.1"
+version = "1.1.2"
 author = "dabenjle"
 license = "MIT"
 icon = "zoom-replace"

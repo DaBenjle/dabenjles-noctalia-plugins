@@ -21,17 +21,25 @@ local resetScales = noctalia.getConfig("reset_scales") or {}
 -- One hyprctl round trip at a time, so a fast scroll can't race itself.
 local busy = false
 
--- Returns false when there is no scale for this monitor yet.
-local function render()
-	barWidget.setGlyph(glyph)
+-- What the widget currently shows, so render() only touches it when that changes.
+local shown = nil
+local glyphSet = false
+
+-- Show this monitor's scale from a { [connector] = k } map (the published state when
+-- nil). Returns false when there is no scale for this monitor yet; the label is left
+-- as it is then, so a gap in the data never blanks it.
+local function render(map)
 	local name = barWidget.outputName()
-	local map = noctalia.state.get(monitors.KEY)
-	local k = name and map and map[name]
+	map = map or noctalia.state.get(monitors.KEY)
+	local k = name and type(map) == "table" and map[name]
 	if k == nil then
-		barWidget.setText("")
-		barWidget.clearTooltip()
 		return false
 	end
+	local key = `{name}={k}`
+	if key == shown then
+		return true
+	end
+	shown = key
 	local label = scales.format(k) .. "x"
 	barWidget.setText((k == scales.STEP and not showAt1x) and "" or label)
 	barWidget.setTooltip({
@@ -41,8 +49,8 @@ local function render()
 	return true
 end
 
-noctalia.state.watch(monitors.KEY, function()
-	render()
+noctalia.state.watch(monitors.KEY, function(map)
+	render(map)
 end)
 
 -- Show a scale for this monitor now, before Hyprland reports it: Hyprland applies a
@@ -54,7 +62,8 @@ local function publishScale(name, k)
 		map[output] = value
 	end
 	map[name] = k
-	noctalia.state.set(monitors.KEY, map)
+	monitors.publishMap(map)
+	render(map)
 end
 
 local function fail(message)
@@ -140,6 +149,10 @@ end
 -- timer too, and fetch the scales here if nothing has published them yet.
 function update()
 	noctalia.setUpdateInterval(1000)
+	if not glyphSet then
+		barWidget.setGlyph(glyph)
+		glyphSet = true
+	end
 	if not render() and not busy then
 		monitors.refresh()
 	end
