@@ -21,6 +21,7 @@ local resetScales = noctalia.getConfig("reset_scales") or {}
 -- One hyprctl round trip at a time, so a fast scroll can't race itself.
 local busy = false
 
+-- Returns false when there is no scale for this monitor yet.
 local function render()
 	barWidget.setGlyph(glyph)
 	local name = barWidget.outputName()
@@ -29,7 +30,7 @@ local function render()
 	if k == nil then
 		barWidget.setText("")
 		barWidget.clearTooltip()
-		return
+		return false
 	end
 	local label = scales.format(k) .. "x"
 	barWidget.setText((k == scales.STEP and not showAt1x) and "" or label)
@@ -37,11 +38,24 @@ local function render()
 		{ key = name, value = label },
 		{ key = noctalia.tr("tooltip.hint"), value = "" },
 	})
+	return true
 end
 
 noctalia.state.watch(monitors.KEY, function()
 	render()
 end)
+
+-- Show a scale for this monitor now, before Hyprland reports it: Hyprland applies a
+-- monitor rule a moment after `hyprctl keyword` returns, so reading it back right away
+-- gives the old scale. The service's next refresh confirms it.
+local function publishScale(name, k)
+	local map = {}
+	for output, value in noctalia.state.get(monitors.KEY) or {} do
+		map[output] = value
+	end
+	map[name] = k
+	noctalia.state.set(monitors.KEY, map)
+end
 
 local function fail(message)
 	busy = false
@@ -71,9 +85,9 @@ local function withMonitor(fn)
 	end
 end
 
--- Run the hyprctl command that changes something (it prints "ok" on success), then
--- publish the new scales so every bar's label updates right away.
-local function apply(args)
+-- Run the hyprctl command that changes something (it prints "ok" on success). On
+-- success, show `newScale` (a scale string; nil when unknown, as for a reload).
+local function apply(name, args, newScale)
 	local argv = { "hyprctl" }
 	for _, arg in args do
 		table.insert(argv, arg)
@@ -85,7 +99,10 @@ local function apply(args)
 			return
 		end
 		busy = false
-		monitors.refresh()
+		local value = newScale and tonumber(newScale)
+		if value ~= nil then
+			publishScale(name, scales.toK(value))
+		end
 	end)
 	if not started then
 		fail("could not start hyprctl")
@@ -100,7 +117,8 @@ local function zoom(direction)
 			busy = false -- already at the end of the range
 			return
 		end
-		apply({ "keyword", "monitor", scales.rule(mon, scales.format(target)) })
+		local scale = scales.format(target)
+		apply(mon.name, { "keyword", "monitor", scales.rule(mon, scale) }, scale)
 	end)
 end
 
@@ -108,16 +126,23 @@ local function reset()
 	withMonitor(function(mon)
 		local scale = scales.resetScale(resetScales, mon.name, mon.description or "")
 		if scale ~= nil then
-			apply({ "keyword", "monitor", scales.rule(mon, scale) })
+			apply(mon.name, { "keyword", "monitor", scales.rule(mon, scale) }, scale)
 		else
-			apply({ "reload" }) -- no configured scale: let Hyprland re-apply its config
+			-- No configured scale: let Hyprland re-apply its config. The service refreshes
+			-- on Hyprland's configreloaded event.
+			apply(mon.name, { "reload" }, nil)
 		end
 	end)
 end
 
+-- Changing a monitor's scale makes Noctalia rebuild that monitor's bar, so this widget
+-- often starts fresh. state.watch only fires when the scales change, so re-render on a
+-- timer too, and fetch the scales here if nothing has published them yet.
 function update()
-	noctalia.setUpdateInterval(60000) -- the label follows state.watch; this is just a backstop
-	render()
+	noctalia.setUpdateInterval(1000)
+	if not render() and not busy then
+		monitors.refresh()
+	end
 end
 
 function onScroll(axis, steps, startsGesture)
