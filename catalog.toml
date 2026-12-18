@@ -3,11 +3,11 @@
 [[plugin]]
 id = "dabenjle/hyprland_zoom"
 name = "Hyprland Zoom"
-version = "1.0.0"
+version = "1.1.0"
 author = "dabenjle"
 license = "MIT"
 icon = "zoom-replace"
 description = "Scroll to step a Hyprland monitor's scale through values that divide its resolution cleanly. Each bar zooms its own monitor."
-plugin_api = 59
+plugin_api = 54
 tags = ["hyprland", "monitor", "scale", "zoom"]
 dependencies = ["hyprctl"]

@@ -8,6 +8,11 @@ own bar is on, so with a bar on every monitor, each one has its own zoom control
 - **Label**: the monitor's current scale, such as `1.5x`. It is hidden at 1x unless
   you turn on *Show label at 1x*.
 
+A small background service reads every monitor's scale from `hyprctl` and shares it
+with all the widgets. It refreshes right after a widget zooms, on Hyprland monitor and
+reload events, and every 5 seconds to catch anything else. (Noctalia's own output list
+keeps reporting a monitor's old scale after a runtime change, so it can't be used.)
+
 ## Which scales it uses
 
 It only steps through scales Hyprland can apply exactly: multiples of 1/120 that
@@ -48,6 +53,7 @@ The widget takes IPC events. `focused` targets the widget on the focused monitor
 noctalia msg plugin dabenjle/hyprland_zoom:zoom focused in
 noctalia msg plugin dabenjle/hyprland_zoom:zoom focused out
 noctalia msg plugin dabenjle/hyprland_zoom:zoom focused reset
+noctalia msg plugin dabenjle/hyprland_zoom:scales all refresh   # re-read scales now
 ```
 
 ## Limitations

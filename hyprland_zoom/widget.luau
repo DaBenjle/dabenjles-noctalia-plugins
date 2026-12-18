@@ -3,12 +3,14 @@
 -- (barWidget.outputName()), not the focused one, so every bar controls its monitor.
 --
 -- Scroll up/down steps through clean scales (see lib/scales.luau); right-click resets.
+-- The label comes from the scales service.luau publishes, read from hyprctl.
 -- Keybinds can drive it over IPC; `focused` picks the widget on the focused monitor:
 --   noctalia msg plugin dabenjle/hyprland_zoom:zoom focused in
 --   noctalia msg plugin dabenjle/hyprland_zoom:zoom focused out
 --   noctalia msg plugin dabenjle/hyprland_zoom:zoom focused reset
 
 local scales = require("./lib/scales.luau")
+local monitors = require("./lib/monitors.luau")
 
 local glyph = noctalia.getConfig("glyph")
 local showAt1x = noctalia.getConfig("show_label_at_1x")
@@ -19,25 +21,16 @@ local resetScales = noctalia.getConfig("reset_scales") or {}
 -- One hyprctl round trip at a time, so a fast scroll can't race itself.
 local busy = false
 
-local function currentScale(name)
-	for _, o in noctalia.outputs() do
-		if o.name == name then
-			return o.scaleFactor
-		end
-	end
-	return nil
-end
-
 local function render()
 	barWidget.setGlyph(glyph)
 	local name = barWidget.outputName()
-	local scale = name and currentScale(name)
-	if scale == nil then
+	local map = noctalia.state.get(monitors.KEY)
+	local k = name and map and map[name]
+	if k == nil then
 		barWidget.setText("")
 		barWidget.clearTooltip()
 		return
 	end
-	local k = scales.toK(scale)
 	local label = scales.format(k) .. "x"
 	barWidget.setText((k == scales.STEP and not showAt1x) and "" or label)
 	barWidget.setTooltip({
@@ -46,27 +39,13 @@ local function render()
 	})
 end
 
+noctalia.state.watch(monitors.KEY, function()
+	render()
+end)
+
 local function fail(message)
 	busy = false
-	noctalia.notifyError(noctalia.tr("error.title"), message)
-end
-
-local function hyprctl(args, onOk)
-	local argv = { "hyprctl" }
-	for _, arg in args do
-		table.insert(argv, arg)
-	end
-	local started = noctalia.runAsync(argv, function(res)
-		if res.timedOut or res.exitCode ~= 0 then
-			local out = noctalia.string.trim((res.stderr or "") ~= "" and res.stderr or (res.stdout or ""))
-			fail(noctalia.tr("error.failed", { message = out }))
-			return
-		end
-		onOk(res.stdout or "")
-	end)
-	if not started then
-		fail(noctalia.tr("error.failed", { message = "could not start hyprctl" }))
-	end
+	noctalia.notifyError(noctalia.tr("error.title"), noctalia.tr("error.failed", { message = message }))
 end
 
 -- Look up this widget's monitor in `hyprctl -j monitors`, then call fn(monitor).
@@ -76,28 +55,41 @@ local function withMonitor(fn)
 		return
 	end
 	busy = true
-	hyprctl({ "-j", "monitors" }, function(stdout)
-		local monitors = noctalia.json.decode(stdout)
-		for _, mon in monitors or {} do
+	local started = monitors.fetch(function(list)
+		monitors.publish(list)
+		for _, mon in list do
 			if mon.name == name then
 				fn(mon)
 				return
 			end
 		end
-		fail(noctalia.tr("error.no_monitor", { output = name }))
-	end)
+		busy = false
+		noctalia.notifyError(noctalia.tr("error.title"), noctalia.tr("error.no_monitor", { output = name }))
+	end, fail)
+	if not started then
+		fail("could not start hyprctl")
+	end
 end
 
--- Run the hyprctl command that changes something; it prints "ok" on success.
+-- Run the hyprctl command that changes something (it prints "ok" on success), then
+-- publish the new scales so every bar's label updates right away.
 local function apply(args)
-	hyprctl(args, function(stdout)
-		busy = false
-		local out = noctalia.string.trim(stdout)
-		if out ~= "ok" then
-			fail(noctalia.tr("error.failed", { message = out }))
+	local argv = { "hyprctl" }
+	for _, arg in args do
+		table.insert(argv, arg)
+	end
+	local started = noctalia.runAsync(argv, function(res)
+		local out = noctalia.string.trim(res.stdout or "")
+		if res.timedOut or res.exitCode ~= 0 or out ~= "ok" then
+			fail(noctalia.string.trim((res.stderr or "") ~= "" and res.stderr or out))
+			return
 		end
-		render()
+		busy = false
+		monitors.refresh()
 	end)
+	if not started then
+		fail("could not start hyprctl")
+	end
 end
 
 local function zoom(direction)
@@ -123,10 +115,8 @@ local function reset()
 	end)
 end
 
--- Polls the in-process output list (no subprocess), so scale changes made elsewhere,
--- such as a Hyprland reload, show up within a second.
 function update()
-	noctalia.setUpdateInterval(1000)
+	noctalia.setUpdateInterval(60000) -- the label follows state.watch; this is just a backstop
 	render()
 end
 
