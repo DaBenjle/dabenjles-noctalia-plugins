@@ -1,0 +1,56 @@
+id = "dabenjle/hyprland_zoom"
+name = "Hyprland Zoom"
+version = "1.0.0"
+plugin_api = 59
+author = "dabenjle"
+license = "MIT"
+icon = "zoom-replace"
+description = "Scroll to step a Hyprland monitor's scale through values that divide its resolution cleanly. Each bar zooms its own monitor."
+tags = ["hyprland", "monitor", "scale", "zoom"]
+dependencies = ["hyprctl"]
+
+# Plugin-level settings: shared by every bar's widget.
+
+[[setting]]
+key = "min_scale"
+type = "double"
+label_key = "settings.min_scale.label"
+description_key = "settings.min_scale.description"
+default = 0.5
+min = 0.25
+max = 1.0
+step = 0.05
+
+[[setting]]
+key = "min_logical_size"
+type = "int"
+label_key = "settings.min_logical_size.label"
+description_key = "settings.min_logical_size.description"
+default = 540
+min = 240
+max = 2160
+step = 20
+
+[[setting]]
+key = "reset_scales"
+type = "string_map"
+label_key = "settings.reset_scales.label"
+description_key = "settings.reset_scales.description"
+default = {}
+
+[[widget]]
+id = "zoom"
+entry = "widget.luau"
+
+  [[widget.setting]]
+  key = "glyph"
+  type = "glyph"
+  label_key = "settings.glyph.label"
+  default = "zoom-replace"
+
+  [[widget.setting]]
+  key = "show_label_at_1x"
+  type = "bool"
+  label_key = "settings.show_label_at_1x.label"
+  description_key = "settings.show_label_at_1x.description"
+  default = false

@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "min_scale": {
+      "label": "Minimum scale",
+      "description": "Scrolling down never zooms out past this scale."
+    },
+    "min_logical_size": {
+      "label": "Minimum logical size",
+      "description": "Scrolling up stops before the monitor's short side drops below this many logical pixels."
+    },
+    "reset_scales": {
+      "label": "Reset scales",
+      "description": "Scale to restore on right-click. Key by connector (DP-1), by description prefix (desc:Dell Inc. DELL U2720Q), or * for any other monitor. Unmatched monitors run hyprctl reload."
+    },
+    "glyph": {
+      "label": "Glyph"
+    },
+    "show_label_at_1x": {
+      "label": "Show label at 1x",
+      "description": "Show the scale even when the monitor is at 1x."
+    }
+  },
+  "tooltip": {
+    "hint": "Scroll to zoom, right-click to reset"
+  },
+  "error": {
+    "title": "Hyprland Zoom",
+    "no_monitor": "Hyprland has no monitor named {output}",
+    "failed": "hyprctl failed: {message}"
+  }
+}

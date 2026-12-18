@@ -1,29 +1,59 @@
-# Noctalia Plugins Registry
+# DaBenjle's Noctalia Plugins
 
-***Unofficial*** plugin registry for [Noctalia Shell][noctaliashell] based on the [official plugin registry][officialpluginregistry].
+An unofficial [Noctalia](https://github.com/noctalia-dev/noctalia) plugin source with my
+personal plugins. These are Noctalia v5 plugins (`plugin.toml` + Luau).
 
-## Overview
+## Plugins
 
-This repository hosts my personal/forked/non-upstreamed plugins for Noctalia Shell. The `registry.json` file is automatically maintained and provides a centralized index of all available plugins.
+| Plugin                          | Description                                                               |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| [Hyprland Zoom](hyprland_zoom/) | Scroll to step a Hyprland monitor's scale; each bar zooms its own monitor |
 
-## Registry Automation
+## Using this source
 
-The plugin registry is automatically maintained using GitHub Actions:
+```sh
+noctalia msg plugins source add dabenjle git https://github.com/DaBenjle/dabenjles-noctalia-plugins
+noctalia msg plugins enable dabenjle/hyprland_zoom
+```
 
-- **Automatic Updates**: Registry updates when manifest.json files are modified
-- **PR Validation**: Pull requests show if registry will be updated
+Then add the `dabenjle/hyprland_zoom:zoom` widget to a bar from Settings, or in
+`config.toml`:
 
-See [.github/workflows/README.md][githubworkflowsreadmemd] for technical details.
+```toml
+[bar.default]
+end = ["dabenjle/hyprland_zoom:zoom"]
+```
 
-## Available Plugins
+### Nix
 
-Check [registry.json][registryjson] for the complete list of available plugins.
+Pin the repo as a non-flake input and add it as a `path` source. Setting
+`plugins.source` replaces Noctalia's default sources, so list those too if you want
+them.
+
+```nix
+inputs.dabenjles-noctalia-plugins = {
+  url = "github:DaBenjle/dabenjles-noctalia-plugins";
+  flake = false;
+};
+```
+
+```nix
+programs.noctalia.settings.plugins = {
+  enabled = ["dabenjle/hyprland_zoom"];
+  source = [
+    { name = "official"; kind = "git"; location = "https://github.com/noctalia-dev/official-plugins"; }
+    { name = "community"; kind = "git"; location = "https://github.com/noctalia-dev/community-plugins"; }
+    { name = "dabenjle"; kind = "path"; location = "${inputs.dabenjles-noctalia-plugins}"; }
+  ];
+};
+```
+
+## Catalog
+
+`catalog.toml` is generated from each `plugin.toml` by
+[`.github/workflows/update-catalog.py`](.github/workflows/update-catalog.py) on every
+push to `main`.
 
 ## License
 
-GPLv3
-
-[noctaliashell]: https://github.com/noctalia-dev/noctalia-shell
-[officialpluginregistry]: https://github.com/noctalia-dev/noctalia-plugins
-[githubworkflowsreadmemd]: .github/workflows/README.md
-[registryjson]: registry.json
+MIT
