@@ -90,26 +90,22 @@ export type Monitor = {
 	currentFormat: string?,
 }
 
--- A `hyprctl keyword monitor` rule that keeps the monitor's mode, position, rotation
--- and 10-bit colour, and changes only its scale.
+-- An `hl.monitor` call (run with `hyprctl eval`, Hyprland v0.55+) that keeps the
+-- monitor's mode, position, rotation and 10-bit colour, and changes only its scale.
 function M.rule(mon: Monitor, scale: string): string
-	local rule = string.format(
-		"%s,%dx%d@%.5f,%dx%d,%s",
-		mon.name,
-		mon.width,
-		mon.height,
-		mon.refreshRate,
-		mon.x,
-		mon.y,
-		scale
-	)
+	local fields = {
+		string.format("output = %q", mon.name),
+		string.format("mode = %q", string.format("%dx%d@%.5f", mon.width, mon.height, mon.refreshRate)),
+		string.format("position = %q", string.format("%dx%d", mon.x, mon.y)),
+		string.format("scale = %q", scale),
+	}
 	if mon.transform ~= nil and mon.transform ~= 0 then
-		rule ..= `,transform,{mon.transform}`
+		table.insert(fields, `transform = {mon.transform}`)
 	end
 	if mon.currentFormat ~= nil and string.find(mon.currentFormat, "2101010", 1, true) then
-		rule ..= ",bitdepth,10"
+		table.insert(fields, "bitdepth = 10")
 	end
-	return rule
+	return `hl.monitor(\{ {table.concat(fields, ", ")} })`
 end
 
 return M

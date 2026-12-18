@@ -3,7 +3,7 @@
 -- each one's scale to the plugin's shared state.
 --
 -- Hyprland is the source of truth here. noctalia.outputs() keeps reporting a monitor's
--- old scale after `hyprctl keyword monitor` changes it, so the label can't use it.
+-- old scale after `hyprctl eval 'hl.monitor(...)'` changes it, so the label can't use it.
 
 local scales = require("./scales.luau")
 

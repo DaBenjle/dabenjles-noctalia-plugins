@@ -41,10 +41,10 @@ eq("reset fallback", scales.resetScale(map, "HDMI-A-1", "Some TV"), "1")
 eq("reset none", scales.resetScale({}, "HDMI-A-1", "Some TV"), nil)
 
 local mon = { name = "DP-4", width = 3840, height = 2160, refreshRate = 120, x = -1920, y = 0, transform = 0 }
-eq("rule", scales.rule(mon, "2"), "DP-4,3840x2160@120.00000,-1920x0,2")
+eq("rule", scales.rule(mon, "2"), 'hl.monitor({ output = "DP-4", mode = "3840x2160@120.00000", position = "-1920x0", scale = "2" })')
 mon.transform = 1
 mon.currentFormat = "XRGB2101010"
-eq("rule rotated 10-bit", scales.rule(mon, "2"), "DP-4,3840x2160@120.00000,-1920x0,2,transform,1,bitdepth,10")
+eq("rule rotated 10-bit", scales.rule(mon, "2"), 'hl.monitor({ output = "DP-4", mode = "3840x2160@120.00000", position = "-1920x0", scale = "2", transform = 1, bitdepth = 10 })')
 
 if failures > 0 then
 	error(`{failures} test(s) failed`)

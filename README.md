@@ -9,6 +9,8 @@ personal plugins. These are Noctalia v5 plugins (`plugin.toml` + Luau).
 | ------------------------------- | ------------------------------------------------------------------------- |
 | [Hyprland Zoom](hyprland_zoom/) | Scroll to step a Hyprland monitor's scale; each bar zooms its own monitor |
 
+Hyprland Zoom needs Hyprland v0.55 or newer (Lua config).
+
 ## Using this source
 
 ```sh

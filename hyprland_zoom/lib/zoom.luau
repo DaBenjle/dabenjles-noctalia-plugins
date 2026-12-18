@@ -26,7 +26,7 @@ local function fail(message)
 end
 
 -- Show a scale for a monitor now, before Hyprland reports it: Hyprland applies a
--- monitor rule a moment after `hyprctl keyword` returns, so reading it back right away
+-- monitor rule a moment after `hyprctl eval` returns, so reading it back right away
 -- gives the old scale. The service's next refresh confirms it.
 local function publishScale(name, k)
 	local map = {}
@@ -116,7 +116,7 @@ function M.setScale(mon, k, onDone)
 		return
 	end
 	local scale = scales.format(k)
-	apply(mon.name, { "keyword", "monitor", scales.rule(mon, scale) }, scale, onDone)
+	apply(mon.name, { "eval", scales.rule(mon, scale) }, scale, onDone)
 end
 
 -- Step a monitor to the next clean scale up (direction > 0) or down.
@@ -131,7 +131,7 @@ end
 function M.reset(mon, onDone)
 	local scale = scales.resetScale(resetScales, mon.name, mon.description or "")
 	if scale ~= nil then
-		apply(mon.name, { "keyword", "monitor", scales.rule(mon, scale) }, scale, onDone)
+		apply(mon.name, { "eval", scales.rule(mon, scale) }, scale, onDone)
 	else
 		-- The service refreshes on Hyprland's configreloaded event.
 		apply(mon.name, { "reload" }, nil, onDone)

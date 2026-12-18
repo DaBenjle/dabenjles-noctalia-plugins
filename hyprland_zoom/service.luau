@@ -1,6 +1,6 @@
 --!nonstrict
 -- Keeps the shared per-monitor scales current for every bar's widget, including
--- changes the widgets didn't make (a Hyprland reload, a manual `hyprctl keyword`).
+-- changes the widgets didn't make (a Hyprland reload, a manual `hl.monitor` call).
 --
 -- One hyprctl call serves all widgets. Hyprland events trigger an immediate refresh;
 -- a slow poll catches changes that emit no event.

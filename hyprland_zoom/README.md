@@ -9,6 +9,10 @@ own bar is on, so with a bar on every monitor, each one has its own zoom control
 - **Label**: the monitor's current scale, such as `1.5x`. It is hidden at 1x unless
   you turn on *Show label at 1x*.
 
+**Requires Hyprland v0.55 or newer** with a Lua config (`hyprland.lua`). It sets scales
+with `hyprctl eval 'hl.monitor(...)'`; older versions (hyprlang, `hyprctl keyword`)
+are not supported.
+
 A small background service reads every monitor's scale from `hyprctl` and shares it
 with all the widgets. It refreshes right after a widget zooms, on Hyprland monitor and
 reload events, and every 5 seconds to catch anything else. (Noctalia's own output list
@@ -66,7 +70,7 @@ noctalia msg plugin dabenjle/hyprland_zoom:scales all refresh   # re-read scales
 - The new rule keeps mode, position, rotation and 10-bit colour. Other per-monitor
   options (VRR, mirroring, colour management) fall back to Hyprland's defaults until
   you reset or reload.
-- Needs `hyprctl` on Noctalia's `PATH`.
+- Needs Hyprland v0.55+ (Lua config) and its `hyprctl` on Noctalia's `PATH`.
 
 ## Development
 
