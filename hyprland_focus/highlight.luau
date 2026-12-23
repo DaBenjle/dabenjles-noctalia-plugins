@@ -1,6 +1,6 @@
 --!nonstrict
 -- The highlight layer. One copy runs per output; the copy on the focused monitor draws
--- a ring around that monitor's bar and a light tint over it; the others draw nothing.
+-- a translucent tint over that monitor's bar; the others draw nothing.
 -- service.luau sizes the surface and publishes what to draw.
 
 local highlight = require("./lib/highlight.luau")
@@ -36,14 +36,14 @@ local function render()
 
 	local bar = style.bar
 	local vertical = highlight.isVertical(bar)
-	local box = highlight.box(bar, style.ring, length)
+	local box = highlight.box(bar, length)
 	local key = noctalia.json.encode({ style, box })
 	if key == shown then
 		return
 	end
 	shown = key
 
-	-- Lengthwise: a gap, the ring, a gap. Crosswise: the ring, plus a gap on the
+	-- Lengthwise: a gap, the tint, a gap. Crosswise: the tint, plus a gap on the
 	-- screen-edge side when the bar floats away from the edge.
 	local Along = vertical and ui.column or ui.row
 	local Across = vertical and ui.row or ui.column
@@ -55,20 +55,14 @@ local function render()
 		return ui.box({ width = size })
 	end
 
-	local ring = Along({ [vertical and "width" or "height"] = box.depth }, {
+	local tint = Along({ [vertical and "width" or "height"] = box.depth }, {
 		gap(box.ends, true),
-		ui.box({
-			flexGrow = 1,
-			fill = style.tint,
-			border = style.color,
-			borderWidth = style.ring,
-			radius = box.radius,
-		}),
+		ui.box({ flexGrow = 1, fill = style.tint, radius = box.radius }),
 		gap(box.ends, true),
 	})
 	local edgeGap = gap(box.edgeGap, false)
 	local atStart = bar.position == "top" or bar.position == "left"
-	layer.render(Across({}, atStart and { edgeGap, ring } or { ring, edgeGap }))
+	layer.render(Across({}, atStart and { edgeGap, tint } or { tint, edgeGap }))
 end
 
 noctalia.state.watch("focused", render)

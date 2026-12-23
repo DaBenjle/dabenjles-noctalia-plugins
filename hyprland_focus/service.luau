@@ -22,7 +22,6 @@ local POLL_MS = 10000
 local RESTACK_MS = 300
 
 local barName = noctalia.getConfig("bar") or "default"
-local ringWidth = noctalia.getConfig("ring_width") or 3
 local color = noctalia.getConfig("color") or "primary"
 local tintOpacity = noctalia.getConfig("tint_opacity") or 0.15
 local singleMonitor = noctalia.getConfig("single_monitor") == true
@@ -123,8 +122,6 @@ end
 local function applyStyle()
 	local style = {
 		bar = readBar(),
-		ring = ringWidth,
-		color = color,
 		tint = highlight.withAlpha(color, tintOpacity),
 	}
 	local key = noctalia.json.encode(style)
@@ -132,7 +129,7 @@ local function applyStyle()
 		return
 	end
 	lastStyle = key
-	noctalia.layer.configure(LAYER, highlight.layerProps(style.bar, ringWidth))
+	noctalia.layer.configure(LAYER, highlight.layerProps(style.bar))
 	noctalia.state.set("style", style)
 end
 

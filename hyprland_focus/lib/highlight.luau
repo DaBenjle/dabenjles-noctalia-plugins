@@ -2,11 +2,10 @@
 -- Where the focus highlight goes and what color it is. Pure: no noctalia.* calls, so
 -- it runs under a plain Luau interpreter (see tests/highlight.test.luau).
 --
--- The highlight is a ring `ring` px wide just outside the bar, plus a translucent tint
--- over the bar. It is drawn on the bar's own layer, stacked above the bar: below it,
--- the bar's drop shadow hides most of the ring. The surface takes no input, so clicks
--- reach the bar. It stretches along the bar's whole screen edge; each output's copy
--- lays the ring out inside it, since margin_ends can be a percentage of the output.
+-- The highlight is a translucent tint exactly over the bar, drawn on the bar's own
+-- layer and stacked above it. The surface takes no input, so clicks reach the bar. It
+-- stretches along the bar's whole screen edge; each output's copy lays the tint out
+-- inside it, since margin_ends can be a percentage of the output.
 
 local M = {}
 
@@ -38,34 +37,33 @@ function M.endsPx(marginEnds: number | string, length: number): number
 	return tonumber(marginEnds) or 0
 end
 
--- A bar closer to the screen edge than the ring is wide has no room for the ring on
--- that side. The ring's edge side and its corners are pushed off-screen then, so its
--- sides run straight into the screen edge like the bar's own.
-local function hugsEdge(bar: Bar, ring: number): boolean
-	return bar.marginEdge < ring
+-- A bar touching the screen edge has square corners on that side (rounded or flared
+-- ones, with concave_edge_corners, only on the inner side). The tint's edge-side
+-- corners are pushed off-screen then, so its sides run straight into the screen edge.
+local function touchesEdge(bar: Bar): boolean
+	return bar.marginEdge <= 0
 end
 
 -- How far the surface reaches past the screen edge (as a negative layer margin).
-function M.overshoot(bar: Bar, ring: number): number
-	if hugsEdge(bar, ring) then
-		return ring + bar.radius
+function M.overshoot(bar: Bar): number
+	if touchesEdge(bar) then
+		return bar.radius
 	end
 	return 0
 end
 
 -- Layer-shell properties for the highlight surface (noctalia.layer.configure): along
--- the bar's edge across the whole output, deep enough for the bar plus the ring, on
--- the bar's layer. It reserves no space and takes no input.
-function M.layerProps(bar: Bar, ring: number): { [string]: any }
-	local over = M.overshoot(bar, ring)
-	local depth = over + bar.marginEdge + bar.thickness + ring
+-- the bar's edge across the whole output, deep enough to cover the bar, on the bar's
+-- layer. It reserves no space and takes no input.
+function M.layerProps(bar: Bar): { [string]: any }
+	local depth = M.overshoot(bar) + bar.marginEdge + bar.thickness
 	local props: { [string]: any } = {
 		layer = bar.layer,
 		exclusiveZone = -1,
 		keyboard = "none",
 		clickThrough = true,
 		output = "all",
-		margins = { [bar.position] = -over },
+		margins = { [bar.position] = -M.overshoot(bar) },
 	}
 	if M.isVertical(bar) then
 		props.anchors = { bar.position, "top", "bottom" }
@@ -80,26 +78,26 @@ function M.layerProps(bar: Bar, ring: number): { [string]: any }
 end
 
 export type Box = {
-	edgeGap: number, -- empty space between the surface's screen-edge side and the ring
-	depth: number, -- the ring's size across the bar
-	ends: number, -- empty space at each end of the ring, along the bar
+	edgeGap: number, -- empty space between the surface's screen-edge side and the tint
+	depth: number, -- the tint's size across the bar
+	ends: number, -- empty space at each end of the tint, along the bar
 	radius: number,
 }
 
--- The ring's place in the surface, for an output `length` px long along the bar.
-function M.box(bar: Bar, ring: number, length: number): Box
-	local over = M.overshoot(bar, ring)
-	local edgeGap = if hugsEdge(bar, ring) then 0 else bar.marginEdge - ring
+-- The tint's place in the surface (exactly over the bar), for an output `length` px
+-- long along the bar.
+function M.box(bar: Bar, length: number): Box
+	local edgeGap = if touchesEdge(bar) then 0 else bar.marginEdge
 	return {
 		edgeGap = edgeGap,
-		depth = over + bar.marginEdge + bar.thickness + ring - edgeGap,
-		ends = math.max(0, M.endsPx(bar.marginEnds, length) - ring),
-		radius = if bar.radius > 0 then bar.radius + ring else 0,
+		depth = M.overshoot(bar) + bar.marginEdge + bar.thickness - edgeGap,
+		ends = math.max(0, M.endsPx(bar.marginEnds, length)),
+		radius = bar.radius,
 	}
 end
 
--- A colour setting (a palette role such as "primary", or "#rrggbb") at opacity
--- `alpha` (0..1), as a ui colour.
+-- A color setting (a palette role such as "primary", or "#rrggbb") at opacity
+-- `alpha` (0..1), as a ui color.
 function M.withAlpha(color: string, alpha: number): string
 	local a = math.clamp(alpha, 0, 1)
 	local hex = string.match(color, "^#(%x%x%x%x%x%x)")
