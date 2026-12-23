@@ -1,0 +1,71 @@
+id = "dabenjle/hyprland_focus"
+name = "Hyprland Focus"
+version = "1.0.0"
+plugin_api = 54
+author = "dabenjle"
+license = "MIT"
+icon = "focus-2"
+description = "Highlights the bar on the monitor Hyprland has focused, so you can see at a glance which monitor your focus is on."
+tags = ["hyprland", "monitor", "focus", "bar"]
+dependencies = ["hyprctl"]
+
+[[setting]]
+key = "color"
+type = "color"
+label_key = "settings.color.label"
+description_key = "settings.color.description"
+default = "primary"
+
+[[setting]]
+key = "ring_width"
+type = "int"
+label_key = "settings.ring_width.label"
+description_key = "settings.ring_width.description"
+default = 3
+min = 1
+max = 12
+step = 1
+
+[[setting]]
+key = "tint_opacity"
+type = "double"
+label_key = "settings.tint_opacity.label"
+description_key = "settings.tint_opacity.description"
+default = 0.15
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[setting]]
+key = "single_monitor"
+type = "bool"
+label_key = "settings.single_monitor.label"
+description_key = "settings.single_monitor.description"
+default = false
+
+[[setting]]
+key = "bar"
+type = "string"
+label_key = "settings.bar.label"
+description_key = "settings.bar.description"
+default = "default"
+
+# Tracks the focused monitor and the bar's geometry; shows the highlight layer.
+[[service]]
+id = "focus"
+entry = "service.luau"
+
+# One surface per output along the bar's edge, stacked over the bar on its layer and
+# letting clicks through. Only the focused monitor's copy draws. The service re-sizes
+# it from the bar's settings.
+[[layer]]
+id = "highlight"
+entry = "highlight.luau"
+layer = "top"
+anchors = ["top", "left", "right"]
+width = 0
+height = 40
+exclusive_zone = -1
+click_through = true
+keyboard = "none"
+output = "all"

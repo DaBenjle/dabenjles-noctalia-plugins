@@ -2,7 +2,7 @@
 """Rebuild catalog.toml from every <plugin>/plugin.toml in the repo.
 
 Noctalia reads catalog.toml to list and compat-check a git source's plugins without
-exporting them. Path sources scan the plugin directories directly and ignore it.
+exporting them. Path sources read it too: a plugin missing from it is not found.
 """
 
 from __future__ import annotations

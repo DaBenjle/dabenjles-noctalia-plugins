@@ -1,0 +1,24 @@
+{
+  "settings": {
+    "color": {
+      "label": "Color",
+      "description": "Color of the ring around the focused monitor's bar."
+    },
+    "ring_width": {
+      "label": "Ring width",
+      "description": "Width of the ring around the bar, in pixels."
+    },
+    "tint_opacity": {
+      "label": "Tint opacity",
+      "description": "How strongly the color tints the focused bar. 0 turns the tint off."
+    },
+    "single_monitor": {
+      "label": "Highlight with one monitor",
+      "description": "Also highlight the bar when only one monitor is connected."
+    },
+    "bar": {
+      "label": "Bar",
+      "description": "Name of the bar to highlight, as in [bar.<name>]."
+    }
+  }
+}

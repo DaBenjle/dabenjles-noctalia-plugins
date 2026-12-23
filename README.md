@@ -5,9 +5,10 @@ personal plugins. These are Noctalia v5 plugins (`plugin.toml` + Luau).
 
 ## Plugins
 
-| Plugin                          | Description                                                               |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| [Hyprland Zoom](hyprland_zoom/) | Scroll to step a Hyprland monitor's scale; each bar zooms its own monitor |
+| Plugin                            | Description                                                               |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| [Hyprland Zoom](hyprland_zoom/)   | Scroll to step a Hyprland monitor's scale; each bar zooms its own monitor |
+| [Hyprland Focus](hyprland_focus/) | Highlights the bar on the monitor Hyprland has focused                    |
 
 Hyprland Zoom needs Hyprland v0.55 or newer (Lua config).
 
@@ -16,6 +17,7 @@ Hyprland Zoom needs Hyprland v0.55 or newer (Lua config).
 ```sh
 noctalia msg plugins source add dabenjle git https://github.com/DaBenjle/dabenjles-noctalia-plugins
 noctalia msg plugins enable dabenjle/hyprland_zoom
+noctalia msg plugins enable dabenjle/hyprland_focus
 ```
 
 Then add the `dabenjle/hyprland_zoom:zoom` widget to a bar from Settings, or in
@@ -25,6 +27,8 @@ Then add the `dabenjle/hyprland_zoom:zoom` widget to a bar from Settings, or in
 [bar.default]
 end = ["dabenjle/hyprland_zoom:zoom"]
 ```
+
+Hyprland Focus has no widget: enabling it is enough.
 
 ### Nix
 
@@ -41,7 +45,7 @@ inputs.dabenjles-noctalia-plugins = {
 
 ```nix
 programs.noctalia.settings.plugins = {
-  enabled = ["dabenjle/hyprland_zoom"];
+  enabled = ["dabenjle/hyprland_zoom" "dabenjle/hyprland_focus"];
   source = [
     { name = "official"; kind = "git"; location = "https://github.com/noctalia-dev/official-plugins"; }
     { name = "community"; kind = "git"; location = "https://github.com/noctalia-dev/community-plugins"; }
